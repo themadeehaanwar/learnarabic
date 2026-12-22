@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Noor: understand your Namaz</title>
+<meta name="claude:search" content="Noor is a phone lesson app for understanding the Arabic of daily prayers, word by word. Short quizzes, matching and listening on a yellow path, like a language learning game.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFC800">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFC800;--yd:#D9A200;--bg:#fff;--fg:#3c3c3c;--mut:#8a8a8a;--line:#e5e5e5;--ok:#58a700;--okbg:#d7ffb8;--no:#ea2b2b;--nobg:#ffdfe0;--sel:#fff6cc}
+@media(prefers-color-scheme:dark){:root{--bg:#131f24;--fg:#f1f7fb;--mut:#9fb0b8;--line:#37464f;--okbg:#1f3a1a;--nobg:#3f1f22;--sel:#3d3618;--ok:#93d333;--no:#ff6b6b}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font:800 17px/1.4 Nunito,system-ui,sans-serif}
+#app{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+h1{font-size:22px;margin:14px 0}h2{font-size:20px;margin:8px 0 18px}
+.ar{font-family:Amiri,serif;font-weight:400;direction:rtl;line-height:2}
+.big{font-size:46px;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--bg);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:12px 14px;transition:transform .06s}
+button:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px}
+.main{background:var(--y);border-color:var(--yd);border-width:0 0 5px;color:#3d2e00;width:100%;text-transform:uppercase;letter-spacing:.8px;font-weight:900;padding:15px}
+.main:disabled{background:var(--line);border-color:var(--line);color:var(--mut)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0;position:sticky;top:0;background:var(--bg);z-index:2}
+.banner{background:var(--y);color:#3d2e00;border-radius:18px;padding:14px 18px;border-bottom:5px solid var(--yd)}
+.path{display:flex;flex-direction:column;align-items:center;gap:20px;padding:26px 0 50px}
+.node{width:78px;height:72px;border-radius:50%;font-size:30px;background:var(--y);border:0;border-bottom:8px solid var(--yd);color:#3d2e00;padding:0}
+.node:disabled{background:var(--line);border-color:#bbb;color:var(--mut)}
+.node.now{animation:bob 1.4s infinite ease-in-out;box-shadow:0 0 0 7px var(--sel)}
+.lbl{text-align:center;margin-top:8px;font-size:14px}.lbl small{display:block;color:var(--mut)}
+.bar{flex:1;height:16px;background:var(--line);border-radius:9px;margin-left:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--y);border-radius:9px;transition:width .4s}
+.x{border:0;font-size:22px;padding:4px;color:var(--mut)}
+.body{flex:1;padding-bottom:16px}
+.opts{display:grid;gap:12px;margin-top:20px}.two{grid-template-columns:1fr 1fr}
+.opts .ar{font-size:28px}
+.sel{background:var(--sel);border-color:var(--yd)}
+.good{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.bad{background:var(--nobg);border-color:var(--no);color:var(--no);animation:shake .3s}
+.done{opacity:.3}
+.foot{position:sticky;bottom:0;background:var(--bg);margin:0 -16px;padding:14px 16px 18px;border-top:2px solid var(--line)}
+.foot.ok{background:var(--okbg);color:var(--ok)}.foot.no{background:var(--nobg);color:var(--no)}
+.foot p{margin:0 0 10px}
+.tray{min-height:120px;border-bottom:2px solid var(--line);border-top:2px solid var(--line);padding:10px 0;margin:14px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.spk{background:var(--y);border-color:var(--yd);color:#3d2e00;font-size:34px;display:block;margin:12px auto;padding:14px 30px}
+.mid{text-align:center;margin:auto 0;padding:30px 0}
+.lamp{width:110px;animation:bob 2s infinite ease-in-out}
+#toast{position:fixed;left:16px;right:16px;top:70px;max-width:440px;margin:auto;background:#3c3c3c;color:#fff;border-radius:12px;padding:12px;display:none;z-index:9;font-size:14px}
+@keyframes bob{50%{transform:translateY(-6px)}}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const L=[{"t": "Takbeer & Sana", "s": "Starting the prayer", "p": [{"w": [["اللَّهُ", "Allah", ""], ["أَكْبَرُ", "is the Greatest", ""]], "f": "Allah is the Greatest"}, {"w": [["سُبْحانَكَ", "Glory be to You", ""], ["اللَّهُمَّ", "O Allah", ""], ["وَبِحَمْدِكَ", "and with Your praise", ""]], "f": "Glory and praise be to You, O Allah"}, {"w": [["وَتَبارَكَ", "and blessed is", ""], ["اسْمُكَ", "Your name", ""], ["وَتَعَالَى", "and exalted is", ""], ["جَدُّكَ", "Your majesty", ""]], "f": "Blessed is Your name and exalted is Your majesty"}, {"w": [["وَلاَ", "and there is no", ""], ["إِلَهَ", "god", ""], ["غَيْرُكَ", "besides You", ""]], "f": "There is no god besides You"}]}, {"t": "Fatiha 1", "s": "Ayahs 1 to 3", "p": [{"w": [["بِسۡمِ", "In the name", "001_001_001"], ["ٱللَّهِ", "of Allah", "001_001_002"], ["ٱلرَّحۡمَٰنِ", "the Most Compassionate", "001_001_003"], ["ٱلرَّحِيمِ", "the Most Merciful", "001_001_004"]], "f": "In the name of Allah, the Most Compassionate, the Most Merciful"}, {"w": [["ٱلۡحَمۡدُ", "All praise", "001_002_001"], ["لِلَّهِ", "is for Allah", "001_002_002"], ["رَبِّ", "Lord", "001_002_003"], ["ٱلۡعَٰلَمِينَ", "of all the worlds", "001_002_004"]], "f": "All praise is for Allah, Lord of all the worlds"}, {"w": [["ٱلرَّحۡمَٰنِ", "the Most Compassionate", "001_003_001"], ["ٱلرَّحِيمِ", "the Most Merciful", "001_003_002"]], "f": "The Most Compassionate, the Most Merciful"}]}, {"t": "Fatiha 2", "s": "Ayahs 4 to 6", "p": [{"w": [["مَٰلِكِ", "Master", "001_004_001"], ["يَوۡمِ", "of the Day", "001_004_002"], ["ٱلدِّينِ", "of Judgement", "001_004_003"]], "f": "Master of the Day of Judgement"}, {"w": [["إِيَّاكَ", "You alone", "001_005_001"], ["نَعۡبُدُ", "we worship", "001_005_002"], ["وَإِيَّاكَ", "and You alone", "001_005_003"], ["نَسۡتَعِينُ", "we ask for help", "001_005_004"]], "f": "You alone we worship, and You alone we ask for help"}, {"w": [["ٱهۡدِنَا", "Guide us", "001_006_001"], ["ٱلصِّرَٰطَ", "to the path", "001_006_002"], ["ٱلۡمُسۡتَقِيمَ", "the straight", "001_006_003"]], "f": "Guide us to the straight path"}]}, {"t": "Fatiha 3", "s": "Ayah 7", "p": [{"w": [["صِرَٰطَ", "the path", "001_007_001"], ["ٱلَّذِينَ", "of those whom", "001_007_002"], ["أَنۡعَمۡتَ", "You have blessed", "001_007_003"], ["عَلَيۡهِمۡ", "upon them", "001_007_004"], ["غَيۡرِ", "not (of)", "001_007_005"], ["ٱلۡمَغۡضُوبِ", "those who earned anger", "001_007_006"], ["عَلَيۡهِمۡ", "upon them", "001_007_007"], ["وَلَا", "and not", "001_007_008"], ["ٱلضَّآلِّينَ", "those who went astray", "001_007_009"]], "f": "The path of those You have blessed, not of those who earned anger, nor of those who went astray"}]}, {"t": "Ruku & Sajda", "s": "Bowing and prostrating", "p": [{"w": [["سُبْحانَ", "Glory be to", ""], ["رَبِّيَ", "my Lord", ""], ["الْعَظِيمِ", "the Magnificent", ""]], "f": "Glory be to my Lord, the Magnificent"}, {"w": [["سَمِعَ", "Hears", ""], ["اللَّهُ", "Allah", ""], ["لِمَنْ", "the one who", ""], ["حَمِدَهُ", "praises Him", ""]], "f": "Allah hears the one who praises Him"}, {"w": [["رَبَّنَا", "Our Lord", ""], ["وَلَكَ", "and to You belongs", ""], ["الْحَمْدُ", "all praise", ""]], "f": "Our Lord, all praise belongs to You"}, {"w": [["سُبْحَانَ", "Glory be to", ""], ["رَبِّيَ", "my Lord", ""], ["الأَعْلَى", "the Most High", ""]], "f": "Glory be to my Lord, the Most High"}]}, {"t": "Tashahhud 1", "s": "Greetings to Allah", "p": [{"w": [["التَّحِيَّاتُ", "All greetings", ""], ["لِلَّهِ", "are for Allah", ""], ["وَالصَّلَواتُ", "and all prayers", ""], ["وَالطَّيِّباتُ", "and all good things", ""]], "f": "All greetings, prayers and good things are for Allah"}, {"w": [["السَّلاَمُ", "Peace", ""], ["عَلَيْكَ", "be upon you", ""], ["أَيُّهَا", "O", ""], ["النَّبِيُّ", "Prophet", ""], ["وَرَحْمَةُ", "and the mercy", ""], ["اللَّهِ", "of Allah", ""], ["وَبَرَكَاتُهُ", "and His blessings", ""]], "f": "Peace be upon you, O Prophet, and the mercy of Allah and His blessings"}]}, {"t": "Tashahhud 2", "s": "The testimony", "p": [{"w": [["السَّلاَمُ", "Peace", ""], ["عَلَيْنَا", "be upon us", ""], ["وَعَلَى", "and upon", ""], ["عِبَادِ", "the servants", ""], ["اللَّهِ", "of Allah", ""], ["الصَّالِحِينَ", "the righteous", ""]], "f": "Peace be upon us and upon the righteous servants of Allah"}, {"w": [["أَشْهَدُ", "I bear witness", ""], ["أَنْ", "that", ""], ["لاَ", "there is no", ""], ["إِلَهَ", "god", ""], ["إِلاَّ", "except", ""], ["اللَّهُ", "Allah", ""]], "f": "I bear witness that there is no god but Allah"}, {"w": [["وَأَشْهَدُ", "and I bear witness", ""], ["أَنَّ", "that", ""], ["مُحَمَّداً", "Muhammad is", ""], ["عَبْدُهُ", "His servant", ""], ["وَرَسولُهُ", "and His Messenger", ""]], "f": "And I bear witness that Muhammad is His servant and Messenger"}]}, {"t": "Durood 1", "s": "Sending blessings", "p": [{"w": [["اللَّهُمَّ", "O Allah", ""], ["صَلِّ", "send grace", ""], ["عَلَى", "upon", ""], ["مُحَمَّدٍ", "Muhammad", ""], ["وَعَلَى", "and upon", ""], ["آلِ", "the family of", ""], ["مُحَمَّدٍ", "Muhammad", ""]], "f": "O Allah, send grace upon Muhammad and the family of Muhammad"}, {"w": [["كَمَا", "just as", ""], ["صَلَّيتَ", "You sent grace", ""], ["عَلَى", "upon", ""], ["إِبْرَاهِيمَ", "Ibrahim", ""], ["وَعَلَى", "and upon", ""], ["آلِ", "the family of", ""], ["إِبْرَاهِيمَ", "Ibrahim", ""], ["إِنَّكَ", "indeed You are", ""], ["حَمِيدٌ", "Praiseworthy", ""], ["مَجِيدٌ", "Glorious", ""]], "f": "Just as You sent grace upon Ibrahim and his family. You are Praiseworthy, Glorious"}]}, {"t": "Durood 2", "s": "Asking for barakah", "p": [{"w": [["اللَّهُمَّ", "O Allah", ""], ["بَارِكْ", "bless", ""], ["عَلَى", "upon", ""], ["مُحَمَّدٍ", "Muhammad", ""], ["وَعَلَى", "and upon", ""], ["آلِ", "the family of", ""], ["مُحَمَّدٍ", "Muhammad", ""]], "f": "O Allah, bless Muhammad and the family of Muhammad"}, {"w": [["كَمَا", "just as", ""], ["بَارَكْتَ", "You blessed", ""], ["عَلَى", "upon", ""], ["إِبْرَاهِيمَ", "Ibrahim", ""], ["وَعَلَى", "and upon", ""], ["آلِ", "the family of", ""], ["إِبْرَاهِيمَ", "Ibrahim", ""], ["إِنَّكَ", "indeed You are", ""], ["حَمِيدٌ", "Praiseworthy", ""], ["مَجِيدٌ", "Glorious", ""]], "f": "Just as You blessed Ibrahim and his family. You are Praiseworthy, Glorious"}]}];
+const app=document.getElementById('app'),KEY='noor1';
+let S={done:{},xp:0,streak:0,day:'',weak:{}};try{S={...S,...JSON.parse(localStorage.getItem(KEY))}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const day=(n=0)=>new Date(Date.now()-n*864e5).toDateString();
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const all=L.flatMap(l=>l.p.flatMap(p=>p.w));
+const lamp=`<svg class="lamp" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 2v14" stroke="#D9A200" stroke-width="5"/><path d="M28 36Q50 4 72 36Z" fill="#D9A200"/><rect x="22" y="36" width="56" height="62" rx="22" fill="#FFC800"/><path d="M34 100h32l-6 16H40Z" fill="#D9A200"/><circle cx="40" cy="62" r="5" fill="#3d2e00"/><circle cx="60" cy="62" r="5" fill="#3d2e00"/><path d="M39 76q11 11 22 0" stroke="#3d2e00" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+function el(tag,cls,html,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(fn)e.onclick=fn;return e}
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3000)}
+let ac;function tone(ok){try{ac=ac||new AudioContext();(ok?[660,880]:[220,180]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.1);o.stop(ac.currentTime+i*.1+.12)})}catch(e){}}
+function say(w){
+ const tts=()=>{const s=window.speechSynthesis,v=s&&s.getVoices().find(v=>v.lang.startsWith('ar'));if(!v)return toast('No sound for this word on this device');const u=new SpeechSynthesisUtterance(w[0]);u.voice=v;u.lang=v.lang;u.rate=.7;s.cancel();s.speak(u)};
+ if(!w[2])return tts();
+ new Audio('https://audio.qurancdn.com/wbw/'+w[2]+'.mp3').play().catch(tts);
+}
+function home(){
+ const cur=S.streak&&(S.day===day()||S.day===day(1))?S.streak:0;
+ app.innerHTML=`<div class="top"><span>🔥 ${cur} day${cur===1?'':'s'}</span><span>⭐ ${S.xp} XP</span></div><div class="banner"><h1 style="margin:0">Unit 1: Namaz</h1>Understand what you say in every prayer</div>`;
+ const p=el('div','path');const next=L.findIndex((_,i)=>!S.done[i]);
+ L.forEach((l,i)=>{const d=el('div');d.style.cssText=`transform:translateX(${[0,55,80,55,0,-55,-80,-55][i%8]}px);text-align:center`;
+  const b=el('button','node'+(i===next?' now':''),S.done[i]?'✓':i===next?'★':'🔒',()=>start(i));b.disabled=!(S.done[i]||i===next);b.setAttribute('aria-label',l.t);
+  d.append(b,el('div','lbl',`${l.t}<small>${l.s}</small>`));p.append(d)});
+ const weak=all.filter(w=>S.weak[w[0]]);
+ app.append(p);
+ if(weak.length){const f=el('div','foot');f.append(el('button','main',`Revise ${weak.length} tricky word${weak.length>1?'s':''}`,()=>run(shuf(weak).slice(0,8).flatMap(w=>[{k:'am',w},{k:'ma',w}]),null)));app.append(f)}
+ scrollTo(0,0);
+}
+function start(i){
+ const q=[];
+ L[i].p.forEach(p=>{
+  p.w.forEach(w=>q.push({k:'learn',w}));
+  shuf(p.w).slice(0,4).forEach((w,n)=>q.push({k:['am','ma','hear'][n%3]==='hear'&&!w[2]?'am':['am','ma','hear'][n%3],w}));
+  if(p.w.length>2)q.push({k:'match',ws:shuf(p.w).slice(0,4)});
+  q.push({k:'build',p});
+ });
+ run(q,i);
+}
+const uniq=(ws,i)=>[...new Map(ws.map(w=>[w[i],w])).values()];
+function run(q,lesson){
+ let n=0,wrong=0;const total=q.length;let cleared=0;
+ function next(){
+  if(n>=q.length)return finish();
+  const it=q[n];app.innerHTML='';scrollTo(0,0);
+  const top=el('div','top');top.append(el('button','x','✕',home),el('div','bar',`<i style="width:${cleared/total*100}%"></i>`));
+  const body=el('div','body'),foot=el('div','foot'),btn=el('button','main','Check');app.append(top,body,foot);foot.append(btn);
+  const go=()=>{n++;next()};
+  function grade(ok,answer,words){
+   tone(ok);if(ok)cleared++;else{wrong++;q.push(it)}
+   words.forEach(w=>{if(ok){if(S.weak[w[0]]&&--S.weak[w[0]]<=0)delete S.weak[w[0]]}else S.weak[w[0]]=2});save();
+   body.querySelectorAll('button:not(.spk)').forEach(b=>b.disabled=true);
+   foot.className='foot '+(ok?'ok':'no');foot.innerHTML=`<p>${ok?['Shabash!','MashaAllah!','Bilkul sahi!'][n%3]:'Koi baat nahi. Correct answer: '+answer}</p>`;
+   const c=el('button','main','Continue',go);foot.append(c);
+  }
+  if(it.k==='learn'){
+   body.append(el('h2','','Naya lafz (new word)'),el('div','ar big',it.w[0]),el('button','spk','🔊',()=>say(it.w)),el('div','mid',it.w[1]));
+   btn.textContent='Got it';btn.onclick=()=>{cleared++;go()};
+  }else if(it.k==='match'){
+   foot.remove();body.append(el('h2','','Match the pairs'));
+   const g=el('div','opts two'),ws=uniq(uniq(it.ws,0),1);let pick,left=ws.length;
+   const R=shuf(ws),E=shuf(ws);
+   R.forEach((_,r)=>[[E[r],1],[R[r],0]].forEach(([w,side])=>{const b=el('button',side?'':'ar',w[side],()=>{
+     if(!pick||pick.side===side){pick&&pick.b.classList.remove('sel');pick={w,side,b};b.classList.add('sel');return}
+     const a=pick;pick=null;a.b.classList.remove('sel');
+     if(a.w===w){tone(true);[a.b,b].forEach(x=>{x.classList.add('good','done');x.disabled=true});if(!--left){cleared++;setTimeout(go,500)}}
+     else{tone(false);[a.b,b].forEach(x=>{x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),400)})}
+   });g.append(b)}));
+   body.append(g);
+  }else if(it.k==='build'){
+   const p=it.p,ans=p.w.map(w=>w[1]);
+   body.append(el('h2','','Put the meaning in order'),el('div','ar',p.w.map(w=>w[0]).join(' ')),el('small','','Tap the meanings following the Arabic, word by word'));
+   body.children[1].style.cssText='font-size:30px;text-align:center';
+   const tray=el('div','tray'),bank=el('div','bank');body.append(tray,bank);btn.disabled=true;
+   shuf(ans).forEach(t=>{const b=el('button','',t,()=>{if(b.parentNode===bank)tray.append(b);else bank.append(b);btn.disabled=!tray.children.length});bank.append(b)});
+   btn.onclick=()=>{const got=[...tray.children].map(b=>b.textContent);grade(got.join('|')===ans.join('|'),p.w.map(w=>w[1]).join(' · ')+'<br>“'+p.f+'”',[])};
+  }else{
+   const am=it.k!=='ma',i=am?1:0;
+   if(it.k==='hear'){body.append(el('h2','','Listen: what does it mean?'),el('button','spk','🔊',()=>say(it.w)),el('button','x','Can’t hear? Show the word',e=>{e.target.className='ar big';e.target.textContent=it.w[0]}));say(it.w)}
+   else if(am)body.append(el('h2','','What does this mean?'),el('div','ar big',it.w[0]));
+   else body.append(el('h2','',`Which word means “${it.w[1]}”?`));
+   const others=shuf(uniq(all,i).filter(w=>w[i]!==it.w[i]&&w[1]!==it.w[1])).slice(0,3);
+   const g=el('div','opts'+(am?'':' two'));let chosen;btn.disabled=true;
+   shuf([it.w,...others]).forEach(w=>{const b=el('button',am?'':'ar',w[i],()=>{g.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');chosen=w;btn.disabled=false;if(!am)say(w)});g.append(b)});
+   body.append(g);
+   btn.onclick=()=>grade(chosen[i]===it.w[i],am?it.w[1]:`<span class="ar">${it.w[0]}</span>`,[it.w]);
+  }
+ }
+ function finish(){
+  const xp=Math.max(5,15-wrong);S.xp+=xp;if(lesson!=null)S.done[lesson]=1;
+  if(S.day!==day()){S.streak=S.day===day(1)?S.streak+1:1;S.day=day()}save();
+  app.innerHTML=`<div class="mid">${lamp}<h1>Lesson complete!</h1><p>+${xp} XP · 🔥 ${S.streak} day streak</p></div>`;
+  const f=el('div','foot');f.append(el('button','main','Continue',home));app.append(f);
+ }
+ next();
+}
+home();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
